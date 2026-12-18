@@ -1,0 +1,51 @@
+import pandas as pd
+import numpy as np
+from typing import Union
+from src.model.base import Model
+from sklearn.metrics import f1_score
+
+class NaiveBayes(Model):
+    def __init__(self, vectorizer=None):
+        super().__init__(vectorizer)
+        self.T = 0
+
+    def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
+        X_train = self.vectorizer.fit_transform(X_train_set)
+        alpha = 1
+        vocab_size = X_train.shape[1]
+
+        ham_mask = (y_train_set == 0).to_numpy()
+        spam_mask = (y_train_set == 1).to_numpy()
+
+        total_ham_tokens = X_train[ham_mask].sum()
+        total_spam_tokens = X_train[spam_mask].sum()
+        ham_fq = X_train[ham_mask].sum(axis=0)
+        spam_fq = X_train[spam_mask].sum(axis=0)
+        word_probs_ham = (ham_fq + alpha) / (total_ham_tokens + alpha * vocab_size)
+        word_probs_spam = (spam_fq + alpha) / (total_spam_tokens + alpha * vocab_size)
+        self._word_probs_ham = np.asarray(word_probs_ham).ravel()
+        self._word_probs_spam = np.asarray(word_probs_spam).ravel()
+        self._prior_ham = (y_train_set == 0).mean()
+        self._prior_spam = (y_train_set == 1).mean()
+        return self
+
+    def predict(self, texts: Union[str, list[str], pd.Series]):
+        X_test_transform = self.vectorizer.transform(texts)
+        log_probs_ham = X_test_transform @ np.log(self._word_probs_ham) + np.log(self._prior_ham)
+        log_probs_spam = X_test_transform @ np.log(self._word_probs_spam) + np.log(self._prior_spam)
+        return np.where((log_probs_spam - log_probs_ham) > self.T, 1, 0)
+
+    def validate(self, X_val, y_val):
+        best_T = 0
+        best_score = 0
+
+        for T in np.linspace(-10, 10, 21):
+            self.T = T
+            y_pred = self.predict(X_val)
+            score = f1_score(y_val, y_pred)
+            if score > best_score:
+                best_T = T
+                best_score = score
+
+        self.T = best_T
+        return best_T, best_score
