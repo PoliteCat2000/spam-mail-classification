@@ -7,6 +7,7 @@ import joblib
 
 # Sử dụng training(0) để huấn luyện bằng naive bayes (nhanh hơn)
 # Sử dụng training(1) để huấn luyện bằng logistic regression (lâu hơn)
+# Gỡ comment dòng dưới này để huấn luyện lại từ đầu
 # training(1)
 _, test, val = load_data()
 X_test, y_test = test['text'], test['label']
