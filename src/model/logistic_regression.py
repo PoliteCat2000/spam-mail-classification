@@ -2,59 +2,70 @@ import pandas as pd
 import numpy as np
 from typing import Union
 from scipy.sparse import hstack, csr_matrix
-
 from src.model.base import Model
 from sklearn.metrics import f1_score
+from scipy.special import expit
+from scipy.optimize import minimize
+
+def loss_and_grad(theta, X, y, l2_lambda):
+    return _loss(theta, X, y, l2_lambda), _grad(theta, X, y, l2_lambda)
+
+def _loss(theta, X, y, l2_lambda):
+    z = X @ theta
+    w = theta[:-1]
+    return np.mean(np.logaddexp(0, z) - y * z) + 0.5 * l2_lambda * np.dot(w, w)
+
+def _grad(theta, X, y, l2_lambda):
+    z = X @ theta
+    w = theta[:-1]
+    p = expit(z)
+    grad = (X.T @ (p - y)) / X.shape[0]
+    grad[:-1] += l2_lambda * w
+    return grad
 
 
 class LogisticRegression(Model):
-    def __init__(self, vectorizer=None):
+    def __init__(self, vectorizer=None,
+                 num_iterations:int=10_000,
+                 sample_size:int=200,
+                 log_every=10):
         super().__init__(vectorizer)
+        self.theta = None
         self.T = 0.5
-
-    def sigmoid(self, x):
-        x = np.clip(x, -500, 500)
-        return 1 / (1 + np.e ** -x)
+        self.num_iterations = num_iterations
+        self.sample_size = sample_size
+        self.log_every = log_every
+        self.loss_history = list()
 
     def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
+
         n = X_train_set.shape[0]
         X_train_transform = self.vectorizer.fit_transform(X_train_set)
+        y = np.asarray(y_train_set, dtype=np.float64)
 
         X = hstack([X_train_transform, csr_matrix(np.ones((n, 1), dtype=np.float64))]).tocsr()
-
-        num_iterations = 100_000
-        sample_size = 100
-        gamma = 0.9
-        lr = 0.03
+        gamma = .7
+        lr0 = .1
+        reg_lambda = 1e-4
+        lr_decay = 1e-4
 
         rng = np.random.default_rng(42)
         theta = rng.standard_normal(X.shape[1]) * 0.01
         v = np.zeros(X.shape[1], dtype=np.float64)
 
-        for i in range(num_iterations):
-            idx = rng.integers(0, n, size=sample_size)
-            X_batch = X[idx]
-            y_sample = y_train_set[idx]
+        for i in range(self.num_iterations):
+            lr = lr0 / (1 + lr_decay * i)
+            idx = rng.integers(0, n, size=self.sample_size)
+            Xb, yb = X[idx], y[idx]
 
-            z = X_batch @ (theta - gamma * v)
-            y_pred = self.sigmoid(z)
+            theta_look = theta - gamma * v
+            grad = _grad(theta_look, Xb, yb, reg_lambda)
 
-            err = y_pred - y_sample
-            d_theta = (X_batch.T @ err) / sample_size
-
-            v = gamma * v + lr * d_theta
+            v = gamma * v + lr * grad
             theta = theta - v
 
-            if i % 10_000 == 0 or i == num_iterations - 1:
-                batch_size = 4096
-                total_loss = 0.0
-                for start in range(0, n, batch_size):
-                    end = min(start + batch_size, n)
-                    zb = X[start:end] @ theta
-                    pb = np.clip(self.sigmoid(zb), 1e-15, 1.0 - 1e-15)
-                    yb = y_train_set[start:end]
-                    total_loss += -np.sum(yb * np.log(pb) + (1.0 - yb) * np.log(1.0 - pb))
-                print(f"Epoch {i:5d} | Loss: {total_loss / n:.4f}")
+            if i % self.log_every == 0 or i == self.num_iterations - 1:
+                self.loss_history.append((i, _loss(theta, X, y, reg_lambda)))
 
         self.theta = theta
         return self
@@ -62,7 +73,7 @@ class LogisticRegression(Model):
     def predict(self, texts: Union[str, list[str], pd.Series]):
         X_test_transform = self.vectorizer.transform(texts)
         X = hstack([X_test_transform, csr_matrix(np.ones((X_test_transform.shape[0], 1), dtype=np.float64))]).tocsr()
-        return np.where(self.sigmoid(X @ self.theta) >= self.T, 1, 0)
+        return np.where(expit(X @ self.theta) >= self.T, 1, 0)
 
     def validate(self, X_val, y_val):
         best_T = 0
@@ -79,3 +90,29 @@ class LogisticRegression(Model):
         self.T = best_T
 
         return best_T, best_score
+
+class BetterLogisticRegression(LogisticRegression):
+    def __init__(self, vectorizer=None, num_iterations: int = 10_000, sample_size: int = 100):
+        super().__init__(vectorizer, num_iterations, sample_size)
+
+    def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
+        n = X_train_set.shape[0]
+        X_train_transform = self.vectorizer.fit_transform(X_train_set)
+        y = np.asarray(y_train_set, dtype=np.float64)
+        X = hstack([X_train_transform, csr_matrix(np.ones((n, 1), dtype=np.float64))]).tocsr()
+
+        res = minimize(
+            loss_and_grad,
+            x0=np.zeros(X.shape[1]),
+            args=(X, y, 1.0 / n),
+            method="L-BFGS-B",
+            jac=True,
+            options={
+                "maxiter": self.num_iterations
+            }
+        )
+
+        self.theta = res.x
+        return self
+
+
