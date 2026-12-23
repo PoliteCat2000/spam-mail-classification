@@ -8,3 +8,7 @@ venv/
 # IDE
 .idea/
 .vscode/
+
+# Other files
+scratch.py
+/figures
