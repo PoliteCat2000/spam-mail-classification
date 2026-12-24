@@ -13,7 +13,6 @@ class NaiveBayes(Model):
     def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
         '''
         Huấn luyện sử dụng mô hình Naive Bayes, sử dụng BagOfWord nếu không có vectorizer truyền vào.
-        Mô hình được huấn luyện theo công thức tính được đề cập trong file model/README.md
         :param X_train_set: pd.Series
         :param y_train_set: pd.Series
         :return: self
@@ -40,7 +39,6 @@ class NaiveBayes(Model):
     def predict(self, texts: Union[str, list[str], pd.Series]):
         '''
         Dự đoán nhãn cho văn bản hoặc danh sách văn bản truyền vào.
-        Công thức dự đoán được đề cập trong file model/README.md
         :param texts: str, list[str], pd.Series
         :return: np.ndarray
         '''
@@ -52,7 +50,6 @@ class NaiveBayes(Model):
     def tune_threshold(self, X_val: pd.Series, y_val: pd.Series):
         '''
         Tinh chỉnh ngưỡng quyết định T cho mô hình.
-        Công thức tính giá trị xác suất được đề cập trong file model/README.md
         :param X_val: pd.Series
         :param y_val: pd.Series
         :return: best_T, best_score

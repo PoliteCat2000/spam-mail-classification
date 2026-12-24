@@ -41,7 +41,6 @@ class LogisticRegression(Model):
     def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
         '''
         Huấn luyện mô hình Logistic Regression, sử dụng BagOfWord nếu không có vectorizer truyền vào.
-        Công thức tính trọng số theta cho mỗi vòng lặp được đề cập trong file model/README.md
         :param X_train_set: pd.Series
         :param y_train_set: pd.Series
         :return: self
@@ -127,7 +126,6 @@ class LogisticRegression(Model):
     def predict(self, texts: Union[str, list[str], pd.Series]):
         '''
         Dự đoán nhãn cho văn bản hoặc danh sách văn bản truyền vào.
-        Công thức dự đoán nhãn được đề cập trong file model/README.md
         :param texts: str, list[str], pd.Series
         :return: np.ndarray
         '''
@@ -138,7 +136,6 @@ class LogisticRegression(Model):
     def tune_threshold(self, X_val, y_val):
         '''
         Tinh chỉnh ngưỡng quyết định T cho mô hình.
-        Công thức tính giá trị xác suất được đề cập trong file model/README.md
         :param X_val: pd.Series
         :param y_val: pd.Series
         :return: best_T, best_score
@@ -166,7 +163,6 @@ class BetterLogisticRegression(LogisticRegression):
         '''
         Huấn luyện mô hình Logistic Regression, sử dụng BagOfWord nếu không có vectorizer truyền vào.
         Sử dụng phương thức minimize của Scipy, thuật toán tối ưu L-BFGS-B.
-        Công thức tính trọng số theta cho mỗi vòng lặp được đề cập trong file model/README.md
         :param X_train_set: pd.Series
         :param y_train_set: pd.Series
         :return: self

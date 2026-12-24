@@ -1,5 +1,4 @@
 from sklearn.metrics import accuracy_score, f1_score, confusion_matrix, classification_report, precision_score, recall_score
-from src.model.base import Model
 
 def evaluate(y_test, y_pred):
     print(f'\tAccuracy: {accuracy_score(y_test, y_pred):.3f}')
