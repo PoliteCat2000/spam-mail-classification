@@ -1,6 +1,6 @@
-# Phân loại Thư rác bằng Học Máy
+# Phân loại tin nhắn spam bằng thuật toán naive bayes và logistic regression
 
-Dự án này phân loại tin nhắn văn bản thành ham (tin nhắn hợp lệ) hoặc spam (tin nhắn rác). Có hai mô hình được cài đặt là Multinomial Naive Bayes và Logistic Regression, dùng chung một pipeline tiền xử lý văn bản và trích xuất đặc trưng Bag-of-Words.
+Dự án này phân loại tin nhắn văn bản thành ham hoặc spam . Có hai mô hình được cài đặt là Multinomial Naive Bayes và Logistic Regression, dùng chung một pipeline tiền xử lý văn bản và trích xuất đặc trưng Bag-of-Words.
 
 ---
 
