@@ -1,4 +1,4 @@
-# Phân loại tin nhắn spam bằng thuật toán naive bayes và logistic regression
+# Phân loại tin nhắn spam bằng thuật toán Naive Bayes và Logistic Regression
 
 Dự án này phân loại tin nhắn văn bản thành ham hoặc spam . Có hai mô hình được cài đặt là Multinomial Naive Bayes và Logistic Regression, dùng chung một pipeline tiền xử lý văn bản và trích xuất đặc trưng Bag-of-Words.
 
