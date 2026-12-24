@@ -276,7 +276,7 @@ Chạy file `main.py` để huấn luyện cả 3 mô hình trên tập dữ li�
 
 ### 10.3 Đánh giá mô hình
 
-Chạy `scratch.py` (sau khi đã huấn luyện) để xem kết quả trên tập test, cả trước và sau khi tune_threshold ngưỡng trên tập val.
+Chạy `validate.py` (sau khi đã huấn luyện) để xem kết quả trên tập test, cả trước và sau khi tune_threshold ngưỡng trên tập val.
 
 ### 10.4 Dự đoán tin nhắn mới
 
