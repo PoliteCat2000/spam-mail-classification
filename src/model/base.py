@@ -15,3 +15,6 @@ class Model:
 
     def validate(self, X_val, y_val):
         raise NotImplementedError
+
+    def fit_validate(self, X_train_set: pd.Series, y_train_set: pd.Series, X_val_set: pd.Series, y_val_set: pd.Series):
+        raise NotImplementedError

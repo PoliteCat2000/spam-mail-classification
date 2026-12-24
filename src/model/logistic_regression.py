@@ -35,10 +35,10 @@ class LogisticRegression(Model):
         self.num_iterations = num_iterations
         self.sample_size = sample_size
         self.log_every = log_every
-        self.loss_history = list()
+        self.loss_train_history = list()
+        self.loss_val_history = list()
 
     def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
-
         n = X_train_set.shape[0]
         X_train_transform = self.vectorizer.fit_transform(X_train_set)
         y = np.asarray(y_train_set, dtype=np.float64)
@@ -65,10 +65,49 @@ class LogisticRegression(Model):
             theta = theta - v
 
             if i % self.log_every == 0 or i == self.num_iterations - 1:
-                self.loss_history.append((i, _loss(theta, X, y, reg_lambda)))
+                self.loss_train_history.append((i, _loss(theta, X, y, reg_lambda)))
 
         self.theta = theta
         return self
+
+    def fit_validate(self, X_train_set: pd.Series, y_train_set: pd.Series, X_val_set: pd.Series, y_val_set: pd.Series):
+        n_train = X_train_set.shape[0]
+        n_val = X_val_set.shape[0]
+        X_train_transform = self.vectorizer.fit_transform(X_train_set)
+        y_train = np.asarray(y_train_set, dtype=np.float64)
+        X_val_transform = self.vectorizer.transform(X_val_set)
+        y_val = np.asarray(y_val_set, dtype=np.float64)
+
+        X_train = hstack([X_train_transform, csr_matrix(np.ones((n_train, 1), dtype=np.float64))]).tocsr()
+        X_val = hstack([X_val_transform, csr_matrix(np.ones((n_val, 1), dtype=np.float64))]).tocsr()
+
+        gamma = .7
+        lr0 = .1
+        reg_lambda = 1e-4
+        lr_decay = 1e-4
+
+        rng = np.random.default_rng(42)
+        theta = rng.standard_normal(X_train.shape[1]) * 0.01
+        v = np.zeros(X_train.shape[1], dtype=np.float64)
+
+        for i in range(self.num_iterations):
+            lr = lr0 / (1 + lr_decay * i)
+            idx = rng.integers(0, n_train, size=self.sample_size)
+            Xb, yb = X_train[idx], y_train[idx]
+
+            theta_look = theta - gamma * v
+            grad = _grad(theta_look, Xb, yb, reg_lambda)
+
+            v = gamma * v + lr * grad
+            theta = theta - v
+
+            if i % self.log_every == 0 or i == self.num_iterations - 1:
+                self.loss_train_history.append((i, _loss(theta, X_train, y_train, reg_lambda)))
+                self.loss_val_history.append((i, _loss(theta, X_val, y_val, reg_lambda)))
+
+        self.theta = theta
+        return self
+
 
     def predict(self, texts: Union[str, list[str], pd.Series]):
         X_test_transform = self.vectorizer.transform(texts)
@@ -79,7 +118,7 @@ class LogisticRegression(Model):
         best_T = 0
         best_score = 0
 
-        for T in np.linspace(0.1, 0.9, 11):
+        for T in np.linspace(0.0, 1.0, 21):
             self.T = T
             y_pred = self.predict(X_val)
             score = f1_score(y_val, y_pred)

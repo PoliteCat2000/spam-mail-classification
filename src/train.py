@@ -21,9 +21,18 @@ def select_model(selection: int):
     return model_class
 
 def training(model: Model):
-    train, test, val = load_data()
+    train, _, _ = load_data()
     X_train, y_train = train['text'], train['label']
     model.fit(X_train, y_train)
+    config.MODEL_PATH.parent.mkdir(exist_ok=True)
+    joblib.dump(model, config.MODEL_PATH)
+    return model
+
+def training_and_validate(model: Model):
+    train, _, val = load_data()
+    X_train, y_train = train['text'], train['label']
+    X_val, y_val = val['text'], val['label']
+    model.fit_validate(X_train, y_train, X_val, y_val)
     config.MODEL_PATH.parent.mkdir(exist_ok=True)
     joblib.dump(model, config.MODEL_PATH)
     return model

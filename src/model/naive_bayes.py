@@ -2,12 +2,13 @@ import pandas as pd
 import numpy as np
 from typing import Union
 from src.model.base import Model
+from scipy.special import expit
 from sklearn.metrics import f1_score
 
 class NaiveBayes(Model):
     def __init__(self, vectorizer=None):
         super().__init__(vectorizer)
-        self.T = 0
+        self.T = 0.5
 
     def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
         X_train = self.vectorizer.fit_transform(X_train_set)
@@ -33,13 +34,13 @@ class NaiveBayes(Model):
         X_test_transform = self.vectorizer.transform(texts)
         log_probs_ham = X_test_transform @ np.log(self._word_probs_ham) + np.log(self._prior_ham)
         log_probs_spam = X_test_transform @ np.log(self._word_probs_spam) + np.log(self._prior_spam)
-        return np.where((log_probs_spam - log_probs_ham) > self.T, 1, 0)
+        return np.where(expit(log_probs_spam - log_probs_ham) >= self.T, 1, 0)
 
     def validate(self, X_val, y_val):
         best_T = 0
         best_score = 0
 
-        for T in np.linspace(-10, 10, 21):
+        for T in np.linspace(0.0, 1.0, 21):
             self.T = T
             y_pred = self.predict(X_val)
             score = f1_score(y_val, y_pred)
