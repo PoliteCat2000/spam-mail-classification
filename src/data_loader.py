@@ -20,3 +20,5 @@ def load_data(train=config.TRAIN_PATH,
         transform_label(df_val)
     )
 
+def return_X_y(data: pd.DataFrame):
+    return data['text'], data['label']

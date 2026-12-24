@@ -2,10 +2,9 @@ import joblib
 
 from src import config
 from src.model.base import Model
-from src.data_loader import load_data
 from src.model.naive_bayes import NaiveBayes
 from src.model.logistic_regression import LogisticRegression, BetterLogisticRegression
-
+from src.data_loader import return_X_y as r_X_y
 
 def select_model(selection: int):
     dict_model = {
@@ -20,19 +19,17 @@ def select_model(selection: int):
         return None
     return model_class
 
-def training(model: Model):
-    train, _, _ = load_data()
-    X_train, y_train = train['text'], train['label']
+def train(model: Model, train_set, model_path=config.MODEL_PATH):
+    X_train, y_train = r_X_y(train_set)
     model.fit(X_train, y_train)
     config.MODEL_PATH.parent.mkdir(exist_ok=True)
-    joblib.dump(model, config.MODEL_PATH)
+    joblib.dump(model, model_path)
     return model
 
-def training_and_validate(model: Model):
-    train, _, val = load_data()
-    X_train, y_train = train['text'], train['label']
-    X_val, y_val = val['text'], val['label']
-    model.fit_validate(X_train, y_train, X_val, y_val)
+def train_and_validate(model: Model, train_set, val_set, model_path=config.MODEL_PATH):
+    X_train, y_train = r_X_y(train_set)
+    X_val, y_val = r_X_y(val_set)
+    model.fit_with_history(X_train, y_train, X_val, y_val)
     config.MODEL_PATH.parent.mkdir(exist_ok=True)
-    joblib.dump(model, config.MODEL_PATH)
+    joblib.dump(model, model_path)
     return model

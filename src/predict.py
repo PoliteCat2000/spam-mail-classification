@@ -3,6 +3,6 @@ import pandas as pd
 import joblib
 from src import config
 
-def predict(texts: Union[str, list[str], pd.Series]):
-    model = joblib.load(config.MODEL_PATH)
-    return model.predict(texts)
+# def predict(texts: Union[str, list[str], pd.Series]):
+#     model = joblib.load(config.MODEL_PATH)
+#     return model.predict(texts)

@@ -39,6 +39,13 @@ class LogisticRegression(Model):
         self.loss_val_history = list()
 
     def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
+        '''
+        Huấn luyện mô hình Logistic Regression, sử dụng BagOfWord nếu không có vectorizer truyền vào.
+        Công thức tính trọng số theta cho mỗi vòng lặp được đề cập trong file model/README.md
+        :param X_train_set: pd.Series
+        :param y_train_set: pd.Series
+        :return: self
+        '''
         n = X_train_set.shape[0]
         X_train_transform = self.vectorizer.fit_transform(X_train_set)
         y = np.asarray(y_train_set, dtype=np.float64)
@@ -70,7 +77,15 @@ class LogisticRegression(Model):
         self.theta = theta
         return self
 
-    def fit_validate(self, X_train_set: pd.Series, y_train_set: pd.Series, X_val_set: pd.Series, y_val_set: pd.Series):
+    def fit_with_history(self, X_train_set: pd.Series, y_train_set: pd.Series, X_val_set: pd.Series, y_val_set: pd.Series):
+        '''
+        Huấn luyện mô hình Logistic Regression, có lưu lịch sử loss trên tập train và validate trong quá trình huấn luyện
+        :param X_train_set: pd.Series
+        :param y_train_set: pd.Series
+        :param X_val_set: pd.Series
+        :param y_val_set: pd.Series
+        :return: self
+        '''
         n_train = X_train_set.shape[0]
         n_val = X_val_set.shape[0]
         X_train_transform = self.vectorizer.fit_transform(X_train_set)
@@ -110,11 +125,24 @@ class LogisticRegression(Model):
 
 
     def predict(self, texts: Union[str, list[str], pd.Series]):
+        '''
+        Dự đoán nhãn cho văn bản hoặc danh sách văn bản truyền vào.
+        Công thức dự đoán nhãn được đề cập trong file model/README.md
+        :param texts: str, list[str], pd.Series
+        :return: np.ndarray
+        '''
         X_test_transform = self.vectorizer.transform(texts)
         X = hstack([X_test_transform, csr_matrix(np.ones((X_test_transform.shape[0], 1), dtype=np.float64))]).tocsr()
         return np.where(expit(X @ self.theta) >= self.T, 1, 0)
 
-    def validate(self, X_val, y_val):
+    def tune_threshold(self, X_val, y_val):
+        '''
+        Tinh chỉnh ngưỡng quyết định T cho mô hình.
+        Công thức tính giá trị xác suất được đề cập trong file model/README.md
+        :param X_val: pd.Series
+        :param y_val: pd.Series
+        :return: best_T, best_score
+        '''
         best_T = 0
         best_score = 0
 
@@ -135,6 +163,14 @@ class BetterLogisticRegression(LogisticRegression):
         super().__init__(vectorizer, num_iterations, sample_size)
 
     def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
+        '''
+        Huấn luyện mô hình Logistic Regression, sử dụng BagOfWord nếu không có vectorizer truyền vào.
+        Sử dụng phương thức minimize của Scipy, thuật toán tối ưu L-BFGS-B.
+        Công thức tính trọng số theta cho mỗi vòng lặp được đề cập trong file model/README.md
+        :param X_train_set: pd.Series
+        :param y_train_set: pd.Series
+        :return: self
+        '''
         n = X_train_set.shape[0]
         X_train_transform = self.vectorizer.fit_transform(X_train_set)
         y = np.asarray(y_train_set, dtype=np.float64)
@@ -154,4 +190,5 @@ class BetterLogisticRegression(LogisticRegression):
         self.theta = res.x
         return self
 
-
+    def fit_with_history(self, X_train_set: pd.Series, y_train_set: pd.Series, X_val_set: pd.Series, y_val_set: pd.Series):
+        raise NotImplementedError

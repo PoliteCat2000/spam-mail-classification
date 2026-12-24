@@ -11,6 +11,13 @@ class NaiveBayes(Model):
         self.T = 0.5
 
     def fit(self, X_train_set: pd.Series, y_train_set: pd.Series):
+        '''
+        Huấn luyện sử dụng mô hình Naive Bayes, sử dụng BagOfWord nếu không có vectorizer truyền vào.
+        Mô hình được huấn luyện theo công thức tính được đề cập trong file model/README.md
+        :param X_train_set: pd.Series
+        :param y_train_set: pd.Series
+        :return: self
+        '''
         X_train = self.vectorizer.fit_transform(X_train_set)
         alpha = 1
         vocab_size = X_train.shape[1]
@@ -31,12 +38,25 @@ class NaiveBayes(Model):
         return self
 
     def predict(self, texts: Union[str, list[str], pd.Series]):
+        '''
+        Dự đoán nhãn cho văn bản hoặc danh sách văn bản truyền vào.
+        Công thức dự đoán được đề cập trong file model/README.md
+        :param texts: str, list[str], pd.Series
+        :return: np.ndarray
+        '''
         X_test_transform = self.vectorizer.transform(texts)
         log_probs_ham = X_test_transform @ np.log(self._word_probs_ham) + np.log(self._prior_ham)
         log_probs_spam = X_test_transform @ np.log(self._word_probs_spam) + np.log(self._prior_spam)
         return np.where(expit(log_probs_spam - log_probs_ham) >= self.T, 1, 0)
 
-    def validate(self, X_val, y_val):
+    def tune_threshold(self, X_val: pd.Series, y_val: pd.Series):
+        '''
+        Tinh chỉnh ngưỡng quyết định T cho mô hình.
+        Công thức tính giá trị xác suất được đề cập trong file model/README.md
+        :param X_val: pd.Series
+        :param y_val: pd.Series
+        :return: best_T, best_score
+        '''
         best_T = 0
         best_score = 0
 
