@@ -40,10 +40,6 @@ Mỗi file CSV có hai cột:
 - ham → 0
 - spam → 1
 
-Dữ liệu đã được chia sẵn trong repo, loader không tự chia lại. Kiểm tra các file CSV thì thấy không có giá trị thiếu ở text hay label. Có vài dòng trùng lặp nhưng loader hiện tại không lọc bỏ.
-
-**Nguồn dữ liệu**: Trong mã nguồn không ghi rõ bộ dữ liệu gốc lấy từ đâu. Cần bổ sung trích dẫn hoặc URL chính thức sau khi xác minh, đừng gán nguồn khi chưa có bằng chứng.
-
 ---
 
 ## 3. Cấu trúc dự án
