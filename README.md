@@ -91,7 +91,7 @@ spam-mail-classification/
 | SciPy | Lưu đặc trưng Bag-of-Words dạng ma trận thưa (`lil_matrix` rồi chuyển sang CSR). |
 | Scikit-learn | Tính các chỉ số đánh giá: accuracy, F1-score, confusion matrix, classification report. |
 | Joblib | Lưu và tải mô hình đã huấn luyện. |
-| Matplotlib | Có khai báo nhưng không thấy chỗ nào trong code dùng để vẽ. |
+| Matplotlib |                               |
 
 Ngoài ra còn dùng các module chuẩn của Python như `re`, `pathlib`, `typing`.
 
